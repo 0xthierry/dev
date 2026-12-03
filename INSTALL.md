@@ -83,6 +83,17 @@ policy are preserved. Existing sessions keep their model; switch with `/model`
 and reload updated skills/extensions with `/reload`, or start a new session.
 The separate Codex CLI default is unchanged. See [the proxy setup](configs/cliproxyapi/README.md).
 
+### Direct Claude Code models inside Pi
+
+Both hosts load the [upstream Claude Code provider](https://github.com/earendil-works/pi-claude-code)
+from a pinned Git commit in `configs/agents/pi-settings.json`. Sign in with plain
+`claude auth login` (not `cliproxy login-claude`). After normal setup, reopen Pi,
+run `/claude-code-status`, and select a `claude-code` model with `/model`.
+Claude Code handles the model request with its own login; Pi still handles tools
+and approvals. This provider does not use the account pool or change Pi’s Astra
+default. Start Pi without Claude proxy overrides such as `ANTHROPIC_BASE_URL`
+or `ANTHROPIC_AUTH_TOKEN`; the direct provider intentionally rejects them.
+
 ### Antigravity models inside Pi
 
 Both hosts declare [`pi-agy-provider`](https://github.com/teededung/pi-agy-provider)

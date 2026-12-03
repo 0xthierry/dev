@@ -175,6 +175,8 @@ assert len([p for p in pi['packages'] if isinstance(p, str)
             and p.startswith('npm:@plannotator/pi-extension@')]) == 1
 assert [p for p in pi['packages'] if isinstance(p, str)
         and p.startswith('npm:pi-agy-provider')] == ['npm:pi-agy-provider@1.1.13']
+assert [p for p in pi['packages'] if isinstance(p, str) and 'pi-claude-code' in p] == [
+    'git:github.com/earendil-works/pi-claude-code@d5b5e04c314d3452d357174d16d10dda34daa2d2']
 assert pi['antigravity'] == {'toolMode': 'pi', 'driver': 'acp'}
 assert (pi['defaultProvider'], pi['defaultModel'], pi['defaultThinkingLevel']) == (
     'cliproxyapi', 'gpt-6-astra', 'medium')
