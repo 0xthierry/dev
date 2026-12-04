@@ -2,6 +2,8 @@
 
 # shellcheck source=install/flatpak.sh
 source "$REPO_ROOT/install/flatpak.sh"
+# shellcheck source=install/chatgpt-desktop.sh
+source "$REPO_ROOT/install/chatgpt-desktop.sh"
 
 # shellcheck disable=SC2034
 HOST_ENV_VARS=(
@@ -71,7 +73,6 @@ HOST_AUR_PACKAGES=(
   bambustudio-bin
   brave-bin
   bs-manager-bin
-  chatgpt-desktop
   figma-linux
   linear-desktop-bin
   slack-desktop
@@ -99,7 +100,8 @@ setup_host_packages() {
   refresh_flatpak_launchers
   install_zed_linux
   install_ai_desktop_apps_linux
-  log_item "Skipping unsupported Omarchy apps: ChatGPT desktop, Codex.app, Conductor, Rectangle"
+  install_chatgpt_desktop || return $?
+  log_item "Skipping unsupported Omarchy apps: Conductor, Rectangle"
 }
 
 setup_shared_machine_state() {

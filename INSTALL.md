@@ -32,7 +32,7 @@ Use `--dry-run` first when changing the setup flow or validating a host:
 - Brave is the default for web links and local HTML/XHTML files. Verify with `omarchy default browser` (expected: `brave`) and `xdg-mime query default text/html` (expected: `brave-browser.desktop`). Hyprland may report `omarchy-browser.desktop` for HTTP(S): that is the stock dispatcher, not Chromium.
 - Installs the shared CLI layer through `pacman`
 - Applies `nvim`, `hypr`, `agents`, and Moshi host integration
-- **Quattro (4.x) is the supported desktop.** Start with a working packaged Quattro installation and run `cd ~/dev && ./setup.sh omarchy --dry-run` before applying setup. Setup is not an OS upgrade and needs no migration checkout, sibling `upstream` directory, preflight, or cutover rehearsal.
+- **Quattro (4.x) is the supported desktop.** Start with a working packaged Quattro installation and run `cd ~/dev && ./setup.sh omarchy --dry-run` before applying setup. Setup is not an Omarchy major-version migration and needs no migration checkout, sibling `upstream` directory, preflight, or cutover rehearsal. The initial official ChatGPT install requires a separately completed `omarchy update` before its explicit package transaction (see below).
 - **Preserve the stock live desktop by default.** Keep `~/.config/hypr` a real directory with its stock Lua entrypoint. Ordinary setup does not activate a personal desktop overlay or replace current monitors, scale, workspaces, shortcuts, or dictation defaults. [Personal settings](configs/hypr-quattro/README.md) are optional, review-only material; review individual choices separately instead of importing an old desktop layout wholesale.
 - **Docker starts automatically at boot.** Setup enables `docker.service` and starts it if inactive or failed. A running or transitioning engine and its workloads are preserved; setup never stops or restarts Docker merely to apply policy. The packaged service starts its required `docker.socket`, so the socket does not need independent boot enablement. Verify with `systemctl is-enabled docker.service` and `systemctl is-active docker.service docker.socket`; no Docker client probe is needed. To stop Docker deliberately, first save/stop the workloads you want to shut down, then run `sudo systemctl stop docker.service`; the managed socket follows the engine's stop.
 - The Docker slice budget is `CPUQuota=1600%` (16 CPUs’ worth shared across containers), `MemoryHigh=24G`, `MemoryMax=32G`, and `MemorySwapMax=8G`. These limits are independent of desktop layout and do not authorize workload shutdown or daemon restarts.
@@ -48,6 +48,75 @@ The obsolete 3.x cutover bundle and ARM Parallels guide are retained only as [hi
 - Uses OrbStack as the container engine and installs the `docker` CLI through Homebrew
 - Applies `nvim`, `agents`, and Moshi host integration
 - Installs [Superwhisper](https://formulae.brew.sh/cask/superwhisper) through its Homebrew cask (macOS 14+). Open the app and complete permissions/sign-in yourself; setup does not change dictation settings or remove Handy. Omarchy's stock dictation remains unchanged.
+
+## Official ChatGPT and Codex desktop on Omarchy
+
+Omarchy setup registers OpenAI's signed repository for the official Linux preview
+of ChatGPT, which includes Codex. The [checksum-pinned registration helper](configs/chatgpt-desktop/README.md)
+is a clearly marked derivative of the reviewed official installer. The unchanged
+upstream installer is reference material only: **do not execute it on Omarchy**,
+where direct system upgrades bypass required update lifecycle steps and are blocked.
+
+MacBook installation is unchanged. Linux Computer Use is not yet available;
+Wayland is experimental and the default uses XWayland when available.
+
+### Fresh install or explicit AUR migration
+
+1. From the checkout, register/check the signed repository (use `DRY_RUN=1` to preview):
+
+   ```bash
+   REPO_ROOT="$PWD" SETUP_HOST=omarchy DRY_RUN=0 bash -c \
+     'source install/lib.sh; source install/chatgpt-desktop.sh; install_chatgpt_desktop'
+   ```
+
+   This performs no package transaction or system upgrade. It exits nonzero with
+   `ACTION REQUIRED` when the official package is missing, even if registration
+   succeeded. A correct existing repository is reused without privileged work.
+
+2. Run the normal supported update interactively:
+
+   ```bash
+   omarchy update
+   ```
+
+   Review the complete output and verify the update really completed, including
+   migrations, hooks and boot verification. **Cancelling the initial confirmation
+   can exit 0. Do not chain the next command with `&&`, and do not treat exit status
+   alone as proof of completion.** If cancelled, failed or boot verification is
+   incomplete, stop and finish the Omarchy update before installing. Complete a
+   requested reboot before proceeding when necessary. An unrelated AUR build
+   failure is separate from the official repository/package transaction; report
+   it separately rather than claiming the entire Omarchy update succeeded.
+   Do not reinterpret an arbitrary update failure as permission to proceed.
+
+3. Only after the full update successfully completed, quit any running ChatGPT
+   app and explicitly install from the refreshed signed repository:
+
+   ```bash
+   sudo pacman -S --needed chatgpt-bin
+   ```
+
+   Do not add refresh or system-upgrade flags, bypass Omarchy's guard, or disable
+   signatures. Existing AUR `chatgpt-desktop` and official `chatgpt-bin` both
+   provide/conflict with `chatgpt` and own the same app paths. Review
+   `pacman -Qi chatgpt-desktop` first if installed, then explicitly approve its
+   replacement if pacman offers it. Do not uninstall first or use recursive
+   removal: a failed download/signature check should leave the old app installed.
+
+4. Rerun step 1: installed `chatgpt-bin` plus the correct signed repository is a
+   no-op. Future updates use `omarchy update`, never a direct system upgrade.
+
+Setup never removes installed packages, imports credentials, changes profiles,
+or removes `~/.local/opt/codex-app-in-linux`. After the official package is ready,
+it migrates only an existing, exactly recognized `~/.local/bin/codex-linux`
+adapter launcher: the original is preserved as a unique adjacent
+`codex-linux.before-official.*` backup, then the launcher links to the repo-owned
+compatibility script executing `/usr/bin/chatgpt` with the original arguments.
+Existing desktop entries need no edits. Fresh hosts get no unnecessary alias;
+unrecognized launchers, symlinks or directories are refused for manual review.
+Reruns preserve the same link without creating duplicate backups. Launch `chatgpt`
+or ChatGPT from the app menu, sign in manually and open Codex inside it.
+Native GUI launch, sign-in and Codex functionality require a separate live check.
 
 ## Antigravity CLI and Pi
 
