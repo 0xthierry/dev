@@ -236,8 +236,10 @@ install_ai_clis() {
     install_claude_code_binary "2.1.296"
   fi
 
-  # Codex (OpenAI)
-  install_npm_global_cli "Codex CLI" "@openai/codex" "0.169.0"
+  # Codex (OpenAI): isolated pinned runtime, no npx resolution at startup.
+  # shellcheck source=install/codex-cli.sh
+  source "$AI_CLI_REPO_ROOT/install/codex-cli.sh"
+  install_codex_cli
 
   # Local multi-account Codex gateway used as Pi's default provider.
   # shellcheck source=install/cliproxyapi.sh
