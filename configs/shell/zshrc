@@ -108,6 +108,20 @@ claude() {
   command claude --system-prompt-snapshot off --append-system-prompt-file ~/.agents/developer-instructions.txt "$@"
 }
 
+# Project Node bins can precede the pinned launcher. Keep Omarchy account
+# selection, but make its dispatcher resolve ~/.local/bin before npm globals.
+codex() {
+  local launcher="$HOME/.local/bin/codex"
+  local dispatcher="$HOME/.local/state/omarchy/agent-accounts/bin/codex"
+  if [[ ! -x "$launcher" ]]; then
+    command codex "$@"
+  elif [[ -x "$dispatcher" ]]; then
+    PATH="$HOME/.local/bin:$PATH" "$dispatcher" "$@"
+  else
+    "$launcher" "$@"
+  fi
+}
+
 luna() {
   pi --provider cliproxyapi --model gpt-6-luna --thinking high "$@"
 }
