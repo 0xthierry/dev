@@ -1,4 +1,4 @@
-model = "gpt-6-astra"
+model = "gpt-6.3-astra"
 model_provider = "openai"
 model_reasoning_effort = "medium"
 model_reasoning_summary = "detailed"

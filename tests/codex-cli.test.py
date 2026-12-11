@@ -32,7 +32,7 @@ pathlib.Path(os.environ['NPM_LOG']).write_text(json.dumps(args))
 prefix = pathlib.Path(args[args.index('--prefix') + 1])
 entry = prefix / 'lib/node_modules/@openai/codex/bin/codex.js'
 entry.parent.mkdir(parents=True, exist_ok=True)
-entry.write_text('if (process.argv[2] === "--version") { console.log("codex-cli ' + os.environ.get('FIXTURE_VERSION', '0.174.0') + '"); } else { console.log(JSON.stringify({args: process.argv.slice(2), home: process.env.HOME, codexHome: process.env.CODEX_HOME, node: process.execPath})); process.exitCode = 23; }')
+entry.write_text('if (process.argv[2] === "--version") { console.log("codex-cli ' + os.environ.get('FIXTURE_VERSION', '0.177.1') + '"); } else { console.log(JSON.stringify({args: process.argv.slice(2), home: process.env.HOME, codexHome: process.env.CODEX_HOME, node: process.execPath})); process.exitCode = 23; }')
 """)
         npm.chmod(0o755)
         self.env = dict(os.environ, HOME=str(self.home), PATH=f"{self.bin}:/usr/bin:/bin",
@@ -48,8 +48,8 @@ entry.write_text('if (process.argv[2] === "--version") { console.log("codex-cli 
         installed = self.install()
         self.assertEqual(installed.returncode, 0, installed.stderr)
         self.assertEqual(json.loads(Path(self.env["NPM_LOG"]).read_text()), [
-            "install", "--global", "--prefix", str(self.home / ".local/share/codex-cli/0.174.0"),
-            "--no-audit", "--no-fund", "@openai/codex@0.174.0"])
+            "install", "--global", "--prefix", str(self.home / ".local/share/codex-cli/0.177.1"),
+            "--no-audit", "--no-fund", "@openai/codex@0.177.1"])
         (self.bin / "npm").unlink()
         (self.bin / "node").unlink()
         args = ["--dangerously-bypass-approvals-and-sandbox", "a b", "", "*", "--config", "x=false"]
@@ -97,14 +97,14 @@ entry.write_text('if (process.argv[2] === "--version") { console.log("codex-cli 
         shutil.copyfile(REFERENCE, self.target)
         result = self.install(FIXTURE_VERSION="0.172.0")
         self.assertEqual(result.returncode, 1)
-        self.assertIn("expected Codex 0.174.0, got codex-cli 0.172.0", result.stderr)
+        self.assertIn("expected Codex 0.177.1, got codex-cli 0.172.0", result.stderr)
         self.assertEqual(self.target.read_bytes(), REFERENCE.read_bytes())
         self.assertFalse(Path(str(self.target) + ".bak").exists())
 
     def test_dry_run_has_no_mutations_or_npm_execution(self):
         result = self.install(DRY_RUN="1", SETUP_HOST="macbook")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("@openai/codex@0.174.0", result.stdout)
+        self.assertIn("@openai/codex@0.177.1", result.stdout)
         self.assertFalse(self.target.exists())
         self.assertFalse(Path(self.env["NPM_LOG"]).exists())
         self.assertFalse((self.home / ".local/share").exists())

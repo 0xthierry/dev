@@ -1,7 +1,28 @@
 # Pinned Codex CLI
 
-`install/codex-cli.sh` installs `@openai/codex@0.174.0` into an isolated,
-versioned npm prefix at `~/.local/share/codex-cli/0.174.0`. It resolves Node's
+## Running daemon and model discovery
+
+The CLI executable and its managed app-server daemon are separate installations.
+A new CLI banner does not prove the daemon serving its model picker is current.
+Check both with `codex app-server daemon version`. To explicitly replace a stale
+daemon with the repo-pinned CLI, run:
+
+```bash
+codex app-server daemon update --from-cli --yes
+codex app-server daemon version
+codex debug models
+```
+
+The update pins the daemon to that CLI package and restarts a running daemon;
+active or queued work may be interrupted. Setup does not run it automatically.
+`codex app-server daemon update` without `--from-cli` returns to upstream
+production updates. The desktop app has its own bundled engine and must be
+reopened after its package is updated.
+
+## Installation
+
+`install/codex-cli.sh` installs `@openai/codex@0.177.1` into an isolated,
+versioned npm prefix at `~/.local/share/codex-cli/0.177.1`. It resolves Node's
 absolute executable during setup and verifies the installed CLI's version
 before linking `~/.local/bin/codex` to this launcher. Startup executes the
 installed upstream entrypoint directly: no npm, npx, mise, or package fetch.

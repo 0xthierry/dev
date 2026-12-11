@@ -67,7 +67,7 @@ cliproxy check                  # API authentication + model availability, no in
 cliproxy models                 # discover models exposed by logged-in accounts
 cliproxy usage                  # live quota usage for all local Codex/Claude accounts
 cliproxy usage --json           # normalized report for scripts (no tokens)
-pi                             # GPT-6 Astra medium via pool
+pi                             # GPT-6.3 Astra medium via pool
 cliproxy pi                    # Explicit pool launcher, same model and reasoning
 pi --provider cliproxyapi --model gpt-6.1-sol  # Select Sol instead
 codex                          # Direct built-in OpenAI provider
@@ -139,9 +139,11 @@ this integration retains its supported text/image inputs and the default context
 budget rather than enabling additional modalities or experimental limits. The older
 Pi mappings retain their existing 272K/300K budgets. All retain the proxy's
 conservative 32K output cap. Proxy limits and actual model limits may differ.
-New Pi sessions and `cliproxy pi` default to GPT-6 Astra at `medium` reasoning.
-Existing sessions retain their selections; use `/model` to switch them. The
-separate Codex CLI default is unchanged.
+New Pi sessions and `cliproxy pi` default to GPT-6.3 Astra at `medium` reasoning.
+New Codex CLI sessions also default to `gpt-6.3-astra` at `medium` reasoning,
+using the direct OpenAI provider rather than the proxy. Existing sessions retain
+their selections; use `/model` to switch them. Subagent guidance and `use-agent`
+profiles are unchanged.
 Reasoning mappings retain the proxy's disabled off/minimal settings and expose the
 extended levels Pi supports. Subscription usage has no per-token cost estimate in
 these custom entries.

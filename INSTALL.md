@@ -154,12 +154,27 @@ servers and user options are preserved. OAuth and application permissions stay
 manual; registration is not proof of connectivity. See the
 [client matrix and scoped refresh command](configs/mcp/README.md#client-matrix).
 
-New Pi sessions and `cliproxy pi` use `cliproxyapi/gpt-6-astra` with `medium`
-reasoning. Select `cliproxyapi/gpt-6.1-sol` with `/model` for Sol.
-Astra subagent guidance and the `use-agent` Astra profile also use GPT-6 Astra;
+New Codex sessions default to `gpt-6.3-astra` with `medium` reasoning through
+the direct OpenAI provider. New Pi sessions and `cliproxy pi` use
+`cliproxyapi/gpt-6.3-astra` with `medium` reasoning. Select
+`cliproxyapi/gpt-6.1-sol` with `/model` for Sol.
+Astra subagent guidance and the `use-agent` Astra profile remain on GPT-6 Astra;
 the stable `pi-gpt6-astra-N` handles, Sol/Opus roles, and task-specific reasoning
 policy are preserved. Existing sessions keep their model; switch with `/model`
 and reload updated skills/extensions with `/reload`, or start a new session.
+
+To refresh only the main Codex/Pi model defaults on an already-configured machine,
+without replacing local project trust, plugins, MCP entries, or Pi UI preferences:
+
+```bash
+python3 configs/agents/sync-model-defaults.py
+```
+
+This reads the repo defaults and updates only the model, provider, and reasoning
+settings in the existing Codex/Pi configs. It refuses missing configs and config
+symlinks; use normal setup for initial installation. Unlike a full agent-config
+refresh, it preserves unrelated local preferences. It does not update the
+`cliproxy` launcher or change selections in running sessions.
 The separate Codex CLI default is unchanged. See [the proxy setup](configs/cliproxyapi/README.md).
 
 ### Direct Claude Code models inside Pi

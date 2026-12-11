@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Setup owns this pinned runtime. Startup never runs npm, npx, or mise.
 set -euo pipefail
-runtime="$HOME/.local/share/codex-cli/0.174.0"
+runtime="$HOME/.local/share/codex-cli/0.177.1"
 if [[ ! -x "$runtime/node" || ! -f "$runtime/lib/node_modules/@openai/codex/bin/codex.js" ]]; then
   echo 'error: pinned Codex CLI runtime missing; run install/codex-cli.sh from the setup repo' >&2
   exit 1

@@ -163,6 +163,9 @@ assert claude['hooks']['PermissionRequest'] == [{
     'hooks': [{'type': 'command', 'command': 'plannotator', 'timeout': 345600}],
 }]
 codex = tomllib.loads((home / '.codex/config.toml').read_text())
+assert (codex['model_provider'], codex['model'], codex['model_reasoning_effort']) == (
+    'openai', 'gpt-6.3-astra', 'medium')
+print('ok: deploys GPT-6.3 Astra medium as the direct Codex default')
 assert codex['features']['hooks'] is True
 assert json.loads((home / '.codex/hooks.json').read_text()) == {
     'hooks': {'Stop': [{'hooks': [{
@@ -179,7 +182,7 @@ assert [p for p in pi['packages'] if isinstance(p, str) and 'pi-claude-code' in 
     'git:github.com/earendil-works/pi-claude-code@d5b5e04c314d3452d357174d16d10dda34daa2d2']
 assert pi['antigravity'] == {'toolMode': 'pi', 'driver': 'acp'}
 assert (pi['defaultProvider'], pi['defaultModel'], pi['defaultThinkingLevel']) == (
-    'cliproxyapi', 'gpt-6-astra', 'medium')
+    'cliproxyapi', 'gpt-6.3-astra', 'medium')
 print('ok: deploys pinned Antigravity Pi package with ACP/Pi tools without changing the default model')
 assert (home / '.claude/skills/plannotator-review/SKILL.md').is_file()
 assert (home / '.codex/skills/plannotator-review/SKILL.md').is_file()
@@ -324,7 +327,7 @@ PY
        else (.thinkingLevelMap | has("max") | not) end)
     )'
   assert_json "defaults Pi to proxy" "$test_home/.pi/agent/settings.json" '.defaultProvider == "cliproxyapi"'
-  assert_json "defaults Pi sessions to GPT-6 Astra" "$test_home/.pi/agent/settings.json" '.defaultModel == "gpt-6-astra"'
+  assert_json "defaults Pi sessions to GPT-6.3 Astra" "$test_home/.pi/agent/settings.json" '.defaultModel == "gpt-6.3-astra"'
   assert_json "defaults Pi sessions to medium reasoning" "$test_home/.pi/agent/settings.json" '.defaultThinkingLevel == "medium"'
   assert_file_contains "keeps Codex on the direct OpenAI provider" "$test_home/.codex/config.toml" 'model_provider = "openai"'
   assert_file_excludes "does not add the proxy provider to Codex" "$test_home/.codex/config.toml" 'cliproxyapi'

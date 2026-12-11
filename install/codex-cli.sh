@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 CODEX_CLI_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 install_codex_cli() {
-  local version="0.174.0"
+  local version="0.177.1"
   local runtime="$HOME/.local/share/codex-cli/$version"
   local target="$HOME/.local/bin/codex"
   local launcher="$CODEX_CLI_REPO_ROOT/configs/codex-cli/codex"

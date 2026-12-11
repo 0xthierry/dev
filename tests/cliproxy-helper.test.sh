@@ -82,11 +82,9 @@ ENABLE_TOOL_SEARCH=false EXPECTED_TOOL_SEARCH=false "$ROOT/scripts/cliproxy" cla
 ENABLE_TOOL_SEARCH=auto:5 EXPECTED_TOOL_SEARCH=auto:5 "$ROOT/scripts/cliproxy" claude -p 'explicit threshold'
 [[ ! -v ENABLE_TOOL_SEARCH ]]
 "$ROOT/scripts/cliproxy" pi
- grep -qx -- 'cliproxyapi' "$CAPTURE"
- grep -qx -- 'gpt-6-astra' "$CAPTURE"
- grep -qx -- 'medium' "$CAPTURE"
-"$ROOT/scripts/cliproxy" pi --model gpt-6-luna
- grep -qx -- 'gpt-6-luna' "$CAPTURE"
+[[ "$(< "$CAPTURE")" == $'--provider\ncliproxyapi\n--model\ngpt-6.3-astra\n--thinking\nmedium' ]]
+"$ROOT/scripts/cliproxy" pi --model gpt-6-luna --thinking low
+[[ "$(< "$CAPTURE")" == $'--provider\ncliproxyapi\n--model\ngpt-6.3-astra\n--thinking\nmedium\n--model\ngpt-6-luna\n--thinking\nlow' ]]
 if "$ROOT/scripts/cliproxy" codex 2>/dev/null; then
   echo 'not ok: helper still accepts Codex as a proxy client' >&2
   exit 1
