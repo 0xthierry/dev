@@ -70,6 +70,7 @@ HOST_PACMAN_PACKAGES=(
 
 # shellcheck disable=SC2034
 HOST_AUR_PACKAGES=(
+  antigravity # Desktop App, distinct from Antigravity IDE and the agy CLI.
   bambustudio-bin
   brave-bin
   bs-manager-bin

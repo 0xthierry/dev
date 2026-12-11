@@ -118,6 +118,16 @@ Reruns preserve the same link without creating duplicate backups. Launch `chatgp
 or ChatGPT from the app menu, sign in manually and open Codex inside it.
 Native GUI launch, sign-in and Codex functionality require a separate live check.
 
+## Antigravity desktop App
+
+Both hosts install the [Antigravity App](https://antigravity.google/download/)
+through their existing package setup: the `antigravity` Homebrew cask on macOS
+and the community-maintained `antigravity` AUR package on Omarchy. Both packages
+use Google's official App downloads; this is not the standalone Antigravity IDE.
+Run `./setup.sh macbook` or `./setup.sh omarchy` on the corresponding host, then
+open Antigravity from the app launcher and sign in manually. The existing `agy`
+CLI installation and Pi integration below remain separate and unchanged.
+
 ## Antigravity CLI and Pi
 
 Both hosts install Google's [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli)

@@ -35,6 +35,25 @@ class SetupHostsTests(unittest.TestCase):
             cwd=ROOT, env=self.env, capture_output=True, text=True, timeout=60,
         )
 
+    def load_host_packages(self, host, array):
+        return subprocess.run(
+            ["bash", "-c",
+             'source "$1/install/setup.sh"; load_host_module "$1" "$2"; '
+             'packages="$3[@]"; printf "%s\\n" "${!packages}"',
+             "bash", str(ROOT), host, array],
+            cwd=ROOT, env=self.env, capture_output=True, text=True, timeout=60,
+        )
+
+    def test_macbook_loads_antigravity_app_as_a_brew_cask(self):
+        result = self.load_host_packages("macbook", "HOST_BREW_CASKS")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines().count("antigravity"), 1)
+
+    def test_omarchy_loads_antigravity_app_as_an_aur_package(self):
+        result = self.load_host_packages("omarchy", "HOST_AUR_PACKAGES")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines().count("antigravity"), 1)
+
     def test_omarchy_dry_run_plans_setup_without_network_or_deployment(self):
         result = self.run_dry_run("omarchy")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

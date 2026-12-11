@@ -38,6 +38,7 @@ HOST_BREW_FORMULAE=(
 
 # shellcheck disable=SC2034
 HOST_BREW_CASKS=(
+  antigravity # Desktop App, distinct from Antigravity IDE and the agy CLI.
   bambu-studio
   bitwarden
   blender
