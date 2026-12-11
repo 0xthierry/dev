@@ -73,12 +73,17 @@ import (
 const (
 	abiVersion       = 1
 	cacheTTL         = 5 * time.Minute
-	clientVersion    = "0.169.0"
+	clientVersion    = "0.177.1"
 	modelsEndpoint   = "https://chatgpt.com/backend-api/codex/models"
 	maxModelsPayload = 16 << 20
 )
 
 var targetModels = map[string]modelInfo{
+	"gpt-6.3-astra": {
+		ID: "gpt-6.3-astra", Object: "model", OwnedBy: "openai", DisplayName: "GPT-6.3 Astra",
+		SupportedGenerationMethods: []string{"chat"}, ContextLength: 272000, MaxCompletionTokens: 32768,
+		SupportedInputModalities: []string{"text", "image"}, Thinking: &thinkingInfo{Levels: []string{"low", "medium", "high", "xhigh", "max", "ultra"}}, UserDefined: true,
+	},
 	"gpt-6.2-sol": {
 		ID: "gpt-6.2-sol", Object: "model", OwnedBy: "openai", DisplayName: "GPT-6.2 Sol",
 		SupportedGenerationMethods: []string{"chat"}, ContextLength: 500000, MaxCompletionTokens: 32768,

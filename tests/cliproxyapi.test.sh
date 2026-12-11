@@ -16,19 +16,6 @@ cp -R "$REPO_ROOT/configs/cliproxyapi/patches" "$CLIPROXYAPI_REPO_ROOT/configs/c
 cp -R "$REPO_ROOT/configs/cliproxyapi/plugins/codex-current-models" "$CLIPROXYAPI_REPO_ROOT/configs/cliproxyapi/plugins/codex-current-models"
 printf '#!/bin/sh\n' > "$CLIPROXYAPI_REPO_ROOT/scripts/cliproxy"
 printf '// usage fixture\n' > "$CLIPROXYAPI_REPO_ROOT/configs/cliproxyapi/usage.ts"
-python3 - "$REPO_ROOT" <<'PY'
-import pathlib
-import re
-import sys
-
-root = pathlib.Path(sys.argv[1])
-plugin = (root / "configs/cliproxyapi/plugins/codex-current-models/main.go").read_text()
-installer = (root / "install/ai-cli.sh").read_text()
-plugin_version = re.search(r'clientVersion\s+=\s+"([^"]+)"', plugin)
-codex_version = re.search(r'@openai/codex"\s+"([^"]+)"', installer)
-assert plugin_version and codex_version
-assert plugin_version.group(1) == codex_version.group(1)
-PY
 
 # No real network, binary execution, or service actions are permitted.
 curl() {

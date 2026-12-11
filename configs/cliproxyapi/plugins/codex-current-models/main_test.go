@@ -3,7 +3,10 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"io"
+	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -71,7 +74,7 @@ func TestDiscoverRegisteredModelsUsesUnionOfLiveAccountCatalogs(t *testing.T) {
 	}
 }
 
-func TestDiscoverRegisteredGPT62ModelsUsesLiveCatalogAndTargetMetadata(t *testing.T) {
+func TestDiscoverRegisteredCurrentModelsUsesLiveCatalogAndTargetMetadata(t *testing.T) {
 	for _, tc := range []struct {
 		id            string
 		displayName   string
@@ -79,6 +82,7 @@ func TestDiscoverRegisteredGPT62ModelsUsesLiveCatalogAndTargetMetadata(t *testin
 	}{
 		{"gpt-6.2-sol", "GPT-6.2 Sol", 500000},
 		{"gpt-6.2-astra", "GPT-6.2 Astra", 272000},
+		{"gpt-6.3-astra", "GPT-6.3 Astra", 272000},
 	} {
 		t.Run(tc.id, func(t *testing.T) {
 			// Arrange: only one account advertises this model; other targets must not leak in.
@@ -114,8 +118,8 @@ func TestDiscoverRegisteredGPT62ModelsUsesLiveCatalogAndTargetMetadata(t *testin
 	}
 }
 
-func TestSchedulerGPT62ModelEligibility(t *testing.T) {
-	for _, model := range []string{"gpt-6.2-sol", "gpt-6.2-astra"} {
+func TestSchedulerCurrentModelEligibility(t *testing.T) {
+	for _, model := range []string{"gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.3-astra"} {
 		t.Run(model, func(t *testing.T) {
 			for _, tc := range []struct {
 				name     string
@@ -186,6 +190,53 @@ func TestSchedulerGPT62ModelEligibility(t *testing.T) {
 				})
 			}
 		})
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func TestFetchUpstreamModelsUsesCurrentDiscoveryVersion(t *testing.T) {
+	// Arrange: intercept only the external provider boundary, without live credentials.
+	originalTransport := http.DefaultTransport
+	t.Cleanup(func() { http.DefaultTransport = originalTransport })
+	var request *http.Request
+	http.DefaultTransport = roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		request = req
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header:     make(http.Header),
+			Body:       io.NopCloser(strings.NewReader(`{"models":[{"slug":"gpt-6.3-astra"}]}`)),
+		}, nil
+	})
+
+	// Act
+	models, err := fetchUpstreamModels(storedAuth{AccessToken: "test-token", AccountID: "test-account"})
+
+	// Assert
+	if err != nil {
+		t.Fatalf("fetchUpstreamModels() error = %v", err)
+	}
+	if !reflect.DeepEqual(models, map[string]bool{"gpt-6.3-astra": true}) {
+		t.Fatalf("models = %v, want gpt-6.3-astra", models)
+	}
+	if request == nil {
+		t.Fatal("no discovery request sent")
+	}
+	if got := request.URL.String(); got != "https://chatgpt.com/backend-api/codex/models?client_version=0.177.1" {
+		t.Fatalf("discovery URL = %q", got)
+	}
+	if got := request.Header.Get("User-Agent"); got != "codex_cli_rs/0.177.1 (CLIProxyAPI model discovery)" {
+		t.Fatalf("User-Agent = %q", got)
+	}
+	if got := request.Header.Get("Authorization"); got != "Bearer test-token" {
+		t.Fatalf("Authorization = %q", got)
+	}
+	if got := request.Header.Get("Chatgpt-Account-Id"); got != "test-account" {
+		t.Fatalf("Chatgpt-Account-Id = %q", got)
 	}
 }
 

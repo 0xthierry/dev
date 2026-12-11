@@ -115,8 +115,9 @@ The repo-managed Fast Mode extension explicitly opts eligible proxy-backed Luna 
 into `service_tier: "priority"`. Pi uses SSE rather than WebSockets to avoid
 connection-bound response chaining across accounts. Model access still depends on
 account entitlements.
-The repo-managed Pi catalog maps these eleven Codex chat models:
+The repo-managed Pi catalog maps these twelve Codex chat models:
 
+- `cliproxyapi/gpt-6.3-astra`
 - `cliproxyapi/gpt-6.2-sol`
 - `cliproxyapi/gpt-6.2-astra`
 - `cliproxyapi/gpt-5.3-codex-spark`
@@ -131,8 +132,11 @@ The repo-managed Pi catalog maps these eleven Codex chat models:
 
 This is a pinned mapping in `configs/agents/pi/cliproxyapi-models.json`, not automatic
 model discovery. Recheck the full Codex catalog when updating Pi. Spark is text-only
-with 128K context. GPT-6.2 Sol uses 500K context and GPT-6.2 Astra uses 272K,
-matching their live Codex catalog defaults; both accept text and images. The older
+with 128K context. GPT-6.2 Sol uses 500K context; GPT-6.2 Astra and GPT-6.3
+Astra use 272K, matching their live Codex catalog defaults. These mappings accept
+text and images. GPT-6.3 Astra also advertises audio and an 872K maximum upstream;
+this integration retains its supported text/image inputs and the default context
+budget rather than enabling additional modalities or experimental limits. The older
 Pi mappings retain their existing 272K/300K budgets. All retain the proxy's
 conservative 32K output cap. Proxy limits and actual model limits may differ.
 New Pi sessions and `cliproxy pi` default to GPT-6 Astra at `medium` reasoning.
@@ -146,16 +150,21 @@ A Pi mapping does not grant upstream access. CLIProxyAPI's upstream static catal
 can omit newer IDs. The repo-owned `codex-current-models` plugin checks each
 account's live Codex model catalog, registers the union of supported tracked IDs,
 and keeps partially rolled-out models on eligible accounts. It uses the real model
-IDs without aliases or substitution. Discovery uses Codex client version `0.169.0`,
-aligned with the repository's Codex CLI pin: GPT-6.2 requires at least `0.166.0`
-and is hidden from the older `0.162.1` discovery request. The plugin tracks both
-GPT-6.2 models plus GPT-6.1 Sol, GPT-6 Luna, and Daybreak. Models absent from every
+IDs without aliases or substitution. Discovery uses Codex client version `0.177.1`:
+live verification exposed GPT-6.3 Astra with that version but not with the previous
+`0.169.0` request. This discovery compatibility version is independent of the
+installed Codex CLI pin. The plugin tracks GPT-6.3 Astra, both GPT-6.2 models,
+GPT-6.1 Sol, GPT-6 Luna, and Daybreak. Models absent from every
 account's live catalog are not registered by the plugin.
 
 Live verification of both GPT-6.2 models returned `completed` responses with the
 exact requested model ID through `/v1/responses`. Each also completed a real Pi
 `read` tool round trip at `high` reasoning through the deployed proxy. This verifies
 basic inference, streaming, and tool results, not every reasoning level or failover.
+GPT-6.3 Astra also completed a real Pi `read` tool round trip at `medium`
+reasoning through the deployed proxy, with the exact model ID in both assistant
+turns. This verifies streaming and tool results; it does not validate audio,
+expanded context, every reasoning level, or failover.
 Image-generation and internal review IDs advertised by the proxy are not general
 Codex chat models and are not included.
 
