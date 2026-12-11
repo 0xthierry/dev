@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Apply a staged official ChatGPT.app update when Homebrew lags the vendor.
+set -euo pipefail
+app=/Applications/ChatGPT.app
+candidate=${1:?Usage: scripts/update-chatgpt-macos /absolute/path/to/ChatGPT.app}
+[[ $(uname -s) == Darwin && $candidate == /*/ChatGPT.app && ! -L $candidate && ! -L $app ]]
+
+for bundle in "$app" "$candidate"; do
+  codesign --verify --deep --strict -R='anchor apple generic and certificate leaf[subject.OU] = "2DC432GLL2" and identifier "com.openai.codex"' "$bundle"
+done
+spctl --assess --type execute --verbose "$candidate"
+old=$(plutil -extract CFBundleVersion raw "$app/Contents/Info.plist")
+new=$(plutil -extract CFBundleVersion raw "$candidate/Contents/Info.plist")
+if [[ ! $old =~ ^[0-9]+$ || ! $new =~ ^[0-9]+$ || $new -le $old ]]; then
+  echo "Not a newer build: $old -> $new" >&2
+  exit 1
+fi
+if pgrep -x ChatGPT >/dev/null; then
+  echo 'Quit ChatGPT before updating.' >&2
+  exit 1
+fi
+# Atomic same-volume swap: the previous app remains at the staging path.
+python3 - "$app" "$candidate" <<'PY'
+import ctypes, os, sys
+libc = ctypes.CDLL(None, use_errno=True)
+RENAME_SWAP = 0x00000002
+if libc.renamex_np(os.fsencode(sys.argv[1]), os.fsencode(sys.argv[2]), RENAME_SWAP):
+    err = ctypes.get_errno()
+    raise OSError(err, os.strerror(err))
+PY
+printf 'Updated ChatGPT %s -> %s. Previous bundle: %s\n' "$old" "$new" "$candidate"

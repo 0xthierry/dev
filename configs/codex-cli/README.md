@@ -1,11 +1,11 @@
-# Pinned Codex CLI
+# Codex CLI updates
 
 ## Running daemon and model discovery
 
 The CLI executable and its managed app-server daemon are separate installations.
 A new CLI banner does not prove the daemon serving its model picker is current.
 Check both with `codex app-server daemon version`. To explicitly replace a stale
-daemon with the repo-pinned CLI, run:
+daemon with the installed CLI, run:
 
 ```bash
 codex app-server daemon update --from-cli --yes
@@ -21,10 +21,10 @@ reopened after its package is updated.
 
 ## Installation
 
-`install/codex-cli.sh` installs `@openai/codex@0.177.1` into an isolated,
-versioned npm prefix at `~/.local/share/codex-cli/0.177.1`. It resolves Node's
-absolute executable during setup and verifies the installed CLI's version
-before linking `~/.local/bin/codex` to this launcher. Startup executes the
+`install/codex-cli.sh` checks npm's `latest` tag for `@openai/codex` on each
+setup run. It installs that exact stable version into an isolated prefix under
+`~/.local/share/codex-cli/`, resolves Node's absolute executable, and verifies
+`codex --version` before switching the launcher to that release. Startup executes the
 installed upstream entrypoint directly: no npm, npx, mise, or package fetch.
 
 The outer Omarchy account dispatcher and its `CODEX_HOME` selection are

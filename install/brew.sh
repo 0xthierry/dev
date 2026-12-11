@@ -118,12 +118,13 @@ upgrade_brew_casks_to_latest() {
     if "$brew_bin" list --cask --versions "$package" >/dev/null 2>&1; then
       installed_packages+=("$package")
     else
-      log_item "Skipping upgrade for uninstalled cask: $package"
+      log_item "Required cask not installed: $package"
+      failed_packages+=("$package")
     fi
   done
 
   if [[ ${#installed_packages[@]} -eq 0 ]]; then
-    return 0
+    return 1
   fi
 
   log_item "Refreshing Homebrew metadata"

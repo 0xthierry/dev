@@ -155,7 +155,7 @@ and keeps partially rolled-out models on eligible accounts. It uses the real mod
 IDs without aliases or substitution. Discovery uses Codex client version `0.177.1`:
 live verification exposed GPT-6.3 Astra with that version but not with the previous
 `0.169.0` request. This discovery compatibility version is independent of the
-installed Codex CLI pin. The plugin tracks GPT-6.3 Astra, both GPT-6.2 models,
+installed Codex CLI version. The plugin tracks GPT-6.3 Astra, both GPT-6.2 models,
 GPT-6.1 Sol, GPT-6 Luna, and Daybreak. Models absent from every
 account's live catalog are not registered by the plugin.
 

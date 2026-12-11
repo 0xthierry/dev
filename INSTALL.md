@@ -49,6 +49,15 @@ The obsolete 3.x cutover bundle and ARM Parallels guide are retained only as [hi
 - Applies `nvim`, `agents`, and Moshi host integration
 - Installs [Superwhisper](https://formulae.brew.sh/cask/superwhisper) through its Homebrew cask (macOS 14+). Open the app and complete permissions/sign-in yourself; setup does not change dictation settings or remove Handy. Omarchy's stock dictation remains unchanged.
 
+## ChatGPT and Codex CLI updates on MacBook
+
+Run `./setup.sh macbook` to install or update both. Setup refreshes Homebrew
+metadata and requests a greedy upgrade of the `chatgpt` cask (the desktop app).
+Quit and reopen ChatGPT after an update to use the new build. Separately,
+setup checks npm's `latest` tag for the [Codex CLI](configs/codex-cli/README.md).
+Check the desktop version in **About ChatGPT** and the CLI with `codex --version`;
+they have independent version numbers.
+
 ## Official ChatGPT and Codex desktop on Omarchy
 
 Omarchy setup registers OpenAI's signed repository for the official Linux preview
